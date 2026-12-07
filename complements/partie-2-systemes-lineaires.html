@@ -1,0 +1,54 @@
+<!doctype html>
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Partie II — Systèmes linéaires : méthodes directes et itératives | MATLAB MASTER LABORATORY</title><link href="../assets/css/style.css" rel="stylesheet"/><style>.deep{max-width:1120px;margin:2rem auto;padding:1.5rem}.deep h1{font-size:clamp(2rem,4vw,3rem)}.deep h2{margin-top:2rem;color:var(--navy,#123)}.deep h3{margin-top:1.2rem}.deep pre{white-space:pre-wrap;overflow:auto;background:#102a43;color:#e6f4ff;padding:1rem;border-radius:12px}.deep table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}.deep th,.deep td{padding:.7rem;border:1px solid #ccd5df;text-align:left}.deep .note{padding:1rem;border-left:4px solid #3285ce;background:#eef5fb;border-radius:8px}.deep .exercise{padding:1rem;margin:1rem 0;border:1px solid #d5dce5;border-radius:12px}.deep details{padding:1rem;background:#eef5f8;border-radius:10px;margin:.7rem 0}.deep li{margin:.45rem 0}</style></head><body class="university-connect-page"><header class="uc-global-header"><a class="uc-global-brand" href="../index.html"><span class="uc-global-mark">UC</span><span>UNIVERSITY CONNECT<small>MATLAB MASTER LABORATORY · NIVEAU MASTER</small></span></a><nav aria-label="Navigation principale" class="uc-global-nav"><a href="../index.html">Accueil</a><a href="../index.html#complements-31">Parties</a><a href="../index.html#master-30">Chapitres</a><a href="../atelier/programmation.html">Atelier</a><a href="../projets/bibliotheque.html">Projets</a></nav></header><main class="section deep"><a class="btn secondary" href="../index.html">← Accueil MATLAB</a><div class="eyebrow">MATLAB MASTER LABORATORY 3.1 · COMPLÉMENT PÉDAGOGIQUE</div><h1>Partie II — Systèmes linéaires : méthodes directes et itératives</h1><p class="lead">Étude approfondie de AX=b : existence, unicité, stabilité, méthodes directes, méthodes itératives et choix du solveur MATLAB.</p>
+<h2>1. Modèle, existence et unicité</h2><p>Un système linéaire s’écrit <strong>Ax=b</strong>, avec A∈ℝⁿˣⁿ, x∈ℝⁿ et b∈ℝⁿ. Si A est inversible (rang n, déterminant non nul), il existe une solution unique. Pour une matrice rectangulaire ou singulière, on étudie les rangs de A et de [A|b] : égalité des rangs pour la compatibilité ; rang égal au nombre d’inconnues pour l’unicité.</p><p>En calcul numérique, le déterminant n’est pas un bon test pratique d’inversibilité. On examine plutôt le rang estimé, le conditionnement et le résidu.</p>
+<h2>2. Méthode de Cramer : portée et limites</h2><p>Pour une matrice carrée inversible, xᵢ=det(Aᵢ)/det(A), où Aᵢ remplace la colonne i par b. La formule est utile pour les petits systèmes théoriques, mais coûteuse et sensible numériquement pour les grandes dimensions.</p><pre><code>A = [2 1; 1 -1]; b = [5;1];
+D = det(A);
+x1 = det([b A(:,2)])/D;
+x2 = det([A(:,1) b])/D;
+x_cramer = [x1;x2];</code></pre>
+<h2>3. Élimination de Gauss avec pivotage partiel</h2><p>À l’étape k, on choisit dans la colonne k le coefficient de plus grande valeur absolue parmi les lignes k à n, on échange cette ligne avec la ligne k, puis on élimine les termes sous le pivot. Le pivotage partiel réduit les divisions par de très petits pivots et améliore la robustesse.</p><ol><li>Former la matrice augmentée [A|b].</li><li>Pour k=1,…,n−1, rechercher le pivot maximal dans A(k:n,k).</li><li>Permuter les lignes de A et b si nécessaire.</li><li>Calculer les multiplicateurs mᵢₖ=Aᵢₖ/Aₖₖ et annuler les éléments sous le pivot.</li><li>Résoudre le système triangulaire supérieur par substitution arrière.</li></ol><pre><code>A = [2 1 -1; -3 -1 2; -2 1 2];
+b = [8; -11; -3];
+[L,U,P] = lu(A);           % P*A = L*U
+x = U \ (L \ (P*b));
+r = b-A*x;
+fprintf('x = [%g %g %g]^T\n',x);
+fprintf('résidu 2-norme = %.3e\n',norm(r,2));</code></pre><p>La fonction <code>lu</code> renvoie une permutation qui dépend de la convention de sortie ; vérifier la relation documentée par <code>help lu</code> pour la version utilisée. L’opérateur <code>A\b</code> demeure le choix recommandé pour résoudre directement.</p>
+<h2>4. Gauss-Jordan et forme échelonnée réduite</h2><p>Gauss-Jordan poursuit l’élimination au-dessus et au-dessous de chaque pivot et normalise les pivots à 1. La forme échelonnée réduite permet d’identifier variables pivots, variables libres et compatibilité. Elle est très utile pour l’analyse symbolique et pédagogique, mais pas nécessairement la méthode la plus efficace pour calculer une solution numérique.</p><pre><code>M = [A b];
+R = rref(M);              % forme échelonnée réduite
+x = A\b;                % solution numérique recommandée</code></pre>
+<h2>5. Factorisation LU</h2><p>On décompose A en facteurs triangulaires, avec permutation éventuelle : P A = L U. On résout ensuite L y=P b puis U x=y. Pour plusieurs seconds membres, la factorisation se réutilise, ce qui réduit le coût global.</p><pre><code>[L,U,P] = lu(A);
+Y = L \ (P*B);           % plusieurs colonnes dans B
+X = U \ Y;
+relerr = norm(A*X-B,'fro')/norm(B,'fro');</code></pre>
+<h2>6. Factorisation de Cholesky</h2><p>Si A est réelle, symétrique et définie positive, A=RᵀR (ou A=LLᵀ selon la convention). Cholesky est généralement plus rapide et plus économique que LU. Une matrice seulement symétrique ou seulement à diagonale positive ne suffit pas : la définition positive doit être vérifiée.</p><pre><code>A = [4 1;1 3]; b = [1;2];
+R = chol(A);              % A = R'*R
+x = R \ (R' \ b);
+% Variante MATLAB directe : x = A\b;</code></pre>
+<h2>7. Jacobi et Gauss-Seidel</h2><p>Écrire A=D+L+U, avec D diagonale, L strictement inférieur et U strictement supérieur. Jacobi utilise uniquement les valeurs de l’itération précédente : x⁽ᵏ⁺¹⁾=D⁻¹(b−(L+U)x⁽ᵏ⁾). Gauss-Seidel réutilise immédiatement les composantes déjà mises à jour : x⁽ᵏ⁺¹⁾=(D+L)⁻¹(b−Ux⁽ᵏ⁾).</p><p>La convergence est garantie notamment si A est strictement à diagonale dominante par lignes ou symétrique définie positive pour Gauss-Seidel. Sinon, il faut étudier le rayon spectral de la matrice d’itération.</p><pre><code>A = [4 -1 0; -1 4 -1; 0 -1 3];
+b = [15;10;10];
+n = length(b); x = zeros(n,1); tol = 1e-10; maxit = 500;
+D = diag(diag(A)); L = tril(A,-1); U = triu(A,1);
+for k=1:maxit
+    xnew = (D+L) \ (b-U*x);       % Gauss-Seidel
+    if norm(xnew-x,inf) &lt; tol &amp;&amp; norm(A*xnew-b,inf) &lt; tol
+        x=xnew; break
+    end
+    x=xnew;
+end
+fprintf('itérations=%d, résidu=%.3e\n',k,norm(A*x-b,inf));</code></pre>
+<h2>8. Conditionnement, erreur et résidu</h2><p>Le résidu r=b−Ax mesure l’écart à l’équation, mais un petit résidu ne garantit pas une petite erreur relative si A est mal conditionnée. Le nombre de condition κ(A)=‖A‖‖A⁻¹‖ estime l’amplification possible des perturbations. Utiliser <code>cond(A)</code>, <code>rcond(A)</code> et le résidu relatif.</p><pre><code>x = A\b;
+r = b-A*x;
+residuRelatif = norm(r)/ (norm(A)*norm(x)+norm(b));
+kappa = cond(A);
+reciproque = rcond(A);</code></pre>
+<table><tr><th>Méthode</th><th>Quand l’utiliser</th><th>Prudence</th></tr><tr><td>\</td><td>Solution numérique générale</td><td>Contrôler résidu et conditionnement.</td></tr><tr><td>LU</td><td>Répétition avec plusieurs seconds membres</td><td>Tenir compte des permutations.</td></tr><tr><td>Cholesky</td><td>Symétrique définie positive</td><td>Hypothèse indispensable.</td></tr><tr><td>Jacobi / GS</td><td>Grandes matrices creuses adaptées</td><td>Convergence non automatique.</td></tr></table>
+<div class="exercise"><h3>TD corrigé — système 3×3</h3><p>Résoudre Ax=b avec A=[[4,1,0],[1,4,1],[0,1,3]] et b=[6,6,4]ᵀ. Comparer le solveur direct et Gauss-Seidel.</p><details><summary>Correction MATLAB</summary><pre><code>A=[4 1 0;1 4 1;0 1 3]; b=[6;6;4];
+x=A\b;
+D=diag(diag(A)); L=tril(A,-1); U=triu(A,1);
+xs=zeros(3,1); tol=1e-10;
+for k=1:500
+    xn=(D+L)\(b-U*xs);
+    if norm(xn-xs,inf)<tol, %.3e="" %.3e\n',norm(a*x-b),norm(a*xs-b));<="" ');="" :="" ;="" break;="" code="" direct="" disp(x)="" disp(xs)="" end="" fprintf('direct="" fprintf('gs="" fprintf('résidu="" gs="" xs="xn;"></tol,></code></pre></details></div>
+<div class="exercise"><h3>Travail personnel</h3><ol><li>Construire un système mal conditionné et observer l’effet d’une perturbation de b.</li><li>Comparer Gauss-Seidel et Jacobi sur une matrice à diagonale dominante.</li><li>Étudier un système singulier et distinguer absence de solution et infinité de solutions.</li></ol></div>
+<p class="note"><b>Cadre pédagogique :</b> support de travail de niveau Master. Les résultats numériques doivent être vérifiés par les résidus, les dimensions, les hypothèses et, lorsque cela est pertinent, une seconde méthode indépendante.</p><p><a class="btn secondary" href="../index.html">Retour au laboratoire</a></p></main><footer class="uc-global-footer"><strong>UNIVERSITY CONNECT</strong><p>Apprendre, partager, collaborer et réussir.</p><small>Proposition pédagogique d'Elabed Elmouldi · Ressource éducative indépendante et non officielle.</small></footer></body></html>

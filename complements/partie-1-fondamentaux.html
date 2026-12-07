@@ -1,0 +1,33 @@
+<!doctype html>
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Partie I — Fondamentaux MATLAB et calcul matriciel | MATLAB MASTER LABORATORY</title><link href="../assets/css/style.css" rel="stylesheet"/><style>.deep{max-width:1120px;margin:2rem auto;padding:1.5rem}.deep h1{font-size:clamp(2rem,4vw,3rem)}.deep h2{margin-top:2rem;color:var(--navy,#123)}.deep h3{margin-top:1.2rem}.deep pre{white-space:pre-wrap;overflow:auto;background:#102a43;color:#e6f4ff;padding:1rem;border-radius:12px}.deep table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}.deep th,.deep td{padding:.7rem;border:1px solid #ccd5df;text-align:left}.deep .note{padding:1rem;border-left:4px solid #3285ce;background:#eef5fb;border-radius:8px}.deep .exercise{padding:1rem;margin:1rem 0;border:1px solid #d5dce5;border-radius:12px}.deep details{padding:1rem;background:#eef5f8;border-radius:10px;margin:.7rem 0}.deep li{margin:.45rem 0}</style></head><body class="university-connect-page"><header class="uc-global-header"><a class="uc-global-brand" href="../index.html"><span class="uc-global-mark">UC</span><span>UNIVERSITY CONNECT<small>MATLAB MASTER LABORATORY · NIVEAU MASTER</small></span></a><nav aria-label="Navigation principale" class="uc-global-nav"><a href="../index.html">Accueil</a><a href="../index.html#complements-31">Parties</a><a href="../index.html#master-30">Chapitres</a><a href="../atelier/programmation.html">Atelier</a><a href="../projets/bibliotheque.html">Projets</a></nav></header><main class="section deep"><a class="btn secondary" href="../index.html">← Accueil MATLAB</a><div class="eyebrow">MATLAB MASTER LABORATORY 3.1 · COMPLÉMENT PÉDAGOGIQUE</div><h1>Partie I — Fondamentaux MATLAB et calcul matriciel</h1><p class="lead">Maîtriser le langage, la représentation des données et les opérations matricielles avant d’aborder les algorithmes numériques.</p>
+<h2>1. Environnement et workflow reproductible</h2><p>Un travail MATLAB reproductible sépare les données, les fonctions, les scripts d’expérience et les résultats. Le script principal orchestre le calcul ; les fonctions réalisent des tâches testables ; les données d’entrée sont conservées séparément. Utiliser <code>clearvars</code>, <code>clc</code> et <code>close all</code> avec discernement : ils nettoient l’environnement mais ne remplacent pas une organisation claire.</p><pre><code>%% Étude reproductible
+clearvars; close all; clc;
+rng(2026);                 % graine reproductible
+A = rand(4,4);
+b = rand(4,1);
+x = A\b;
+r = A*x-b;
+fprintf('Résidu = %.3e\n',norm(r));</code></pre>
+<h2>2. Types, indexation et préallocation</h2><p>MATLAB indexe les tableaux à partir de 1. L’indexation linéaire parcourt les colonnes. <code>A(i,:)</code> sélectionne une ligne, <code>A(:,j)</code> une colonne et <code>A(i,j)</code> un élément. La préallocation avec <code>zeros</code>, <code>ones</code> ou <code>nan</code> évite les agrandissements répétés dans les boucles.</p><pre><code>N = 1000;
+y = zeros(N,1);            % préallocation
+for k = 1:N
+    y(k) = sin(k/50);
+end
+A = reshape(1:12,3,4);     % remplissage colonne par colonne
+ligne2 = A(2,:); colonne3 = A(:,3);</code></pre>
+<h2>3. Opérations matricielles et vectorisation</h2><table><tr><th>Expression</th><th>Sens</th></tr><tr><td><code>A*B</code></td><td>Produit matriciel, dimensions compatibles.</td></tr><tr><td><code>A.*B</code></td><td>Produit terme à terme, mêmes dimensions ou expansion compatible.</td></tr><tr><td><code>A^2</code></td><td>Produit matriciel A par A, matrice carrée.</td></tr><tr><td><code>A.^2</code></td><td>Carré de chaque élément.</td></tr><tr><td><code>A\b</code></td><td>Résolution numérique du système, à préférer à <code>inv(A)*b</code>.</td></tr></table>
+<h2>4. Fonctions, validation et tests</h2><pre><code>function y = energieRLC(i,R)
+    arguments
+        i (:,1) double
+        R (1,1) double {mustBeNonnegative}
+    end
+    y = R * sum(i.^2);
+end</code></pre><p>Une fonction robuste précise les dimensions attendues, les unités, les hypothèses physiques et les comportements aux limites. Tester aussi les cas nuls, les dimensions incompatibles et les valeurs extrêmes.</p>
+<div class="exercise"><h3>Exercice corrigé</h3><p>Créer une matrice 3×4, extraire sa deuxième colonne, calculer la somme de chaque ligne et comparer <code>A.^2</code> à <code>A^2</code> lorsqu’elles sont toutes deux définies.</p><details><summary>Correction</summary><pre><code>A = reshape(1:12,3,4);
+c2 = A(:,2);
+sommesLignes = sum(A,2);
+termeATerme = A.^2;
+% A^2 n'est pas défini ici : A n'est pas carrée.
+assert(isequal(size(c2),[3 1]));</code></pre></details></div>
+<p class="note"><b>Cadre pédagogique :</b> support de travail de niveau Master. Les résultats numériques doivent être vérifiés par les résidus, les dimensions, les hypothèses et, lorsque cela est pertinent, une seconde méthode indépendante.</p><p><a class="btn secondary" href="../index.html">Retour au laboratoire</a></p></main><footer class="uc-global-footer"><strong>UNIVERSITY CONNECT</strong><p>Apprendre, partager, collaborer et réussir.</p><small>Proposition pédagogique d'Elabed Elmouldi · Ressource éducative indépendante et non officielle.</small></footer></body></html>

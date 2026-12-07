@@ -1,0 +1,34 @@
+<!doctype html>
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Partie III — Algèbre linéaire avancée | MATLAB MASTER LABORATORY</title><link href="../assets/css/style.css" rel="stylesheet"/><style>.deep{max-width:1120px;margin:2rem auto;padding:1.5rem}.deep h1{font-size:clamp(2rem,4vw,3rem)}.deep h2{margin-top:2rem;color:var(--navy,#123)}.deep h3{margin-top:1.2rem}.deep pre{white-space:pre-wrap;overflow:auto;background:#102a43;color:#e6f4ff;padding:1rem;border-radius:12px}.deep table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}.deep th,.deep td{padding:.7rem;border:1px solid #ccd5df;text-align:left}.deep .note{padding:1rem;border-left:4px solid #3285ce;background:#eef5fb;border-radius:8px}.deep .exercise{padding:1rem;margin:1rem 0;border:1px solid #d5dce5;border-radius:12px}.deep details{padding:1rem;background:#eef5f8;border-radius:10px;margin:.7rem 0}.deep li{margin:.45rem 0}</style></head><body class="university-connect-page"><header class="uc-global-header"><a class="uc-global-brand" href="../index.html"><span class="uc-global-mark">UC</span><span>UNIVERSITY CONNECT<small>MATLAB MASTER LABORATORY · NIVEAU MASTER</small></span></a><nav aria-label="Navigation principale" class="uc-global-nav"><a href="../index.html">Accueil</a><a href="../index.html#complements-31">Parties</a><a href="../index.html#master-30">Chapitres</a><a href="../atelier/programmation.html">Atelier</a><a href="../projets/bibliotheque.html">Projets</a></nav></header><main class="section deep"><a class="btn secondary" href="../index.html">← Accueil MATLAB</a><div class="eyebrow">MATLAB MASTER LABORATORY 3.1 · COMPLÉMENT PÉDAGOGIQUE</div><h1>Partie III — Algèbre linéaire avancée</h1><p class="lead">Valeurs propres, diagonalisation, factorisations QR et SVD, approximation aux moindres carrés et analyse spectrale.</p>
+<h2>1. Valeurs propres et vecteurs propres</h2><p>Un scalaire λ est valeur propre de A s’il existe v≠0 tel que Av=λv. Le polynôme caractéristique det(A−λI) permet la définition théorique ; en calcul numérique, utiliser <code>eig</code> plutôt que développer le polynôme.</p><pre><code>A=[2 1;1 2];
+[V,D]=eig(A);             % A*V = V*D
+verification=norm(A*V-V*D,'fro');</code></pre><p>La trace est la somme des valeurs propres et le déterminant leur produit, en tenant compte des multiplicités algébriques. Pour une matrice symétrique réelle, les valeurs propres sont réelles et les vecteurs propres associés à des valeurs propres distinctes sont orthogonaux.</p>
+<h2>2. Diagonalisation et dynamique</h2><p>Si A possède une base de vecteurs propres, A=V D V⁻¹. Cette représentation simplifie les puissances Aᵏ et l’exponentielle eᴬᵗ. Une matrice peut ne pas être diagonalisable ; on ne doit pas supposer l’inversibilité de V sans contrôle.</p><pre><code>[V,D]=eig(A);
+if rcond(V)&gt;1e-10
+    k=5; Ak=V*(D^k)/V;
+else
+    Ak=A^k;                 % éviter une base propre mal conditionnée
+end</code></pre>
+<h2>3. QR et résolution des moindres carrés</h2><p>La factorisation A=QR, avec Q à colonnes orthonormées et R triangulaire supérieure, sert aux moindres carrés et à des algorithmes spectraux. Pour un problème surdéterminé min‖Ax−b‖₂, la solution QR est obtenue par résolution de R x=Qᵀb dans le cas de plein rang colonne.</p><pre><code>[Q,R]=qr(A,0);
+x_qr=R\(Q'*b);
+x_matlab=A\b;
+residu=norm(A*x_qr-b);</code></pre>
+<h2>4. Décomposition en valeurs singulières</h2><p>A=UΣVᵀ. Les valeurs singulières sont positives ou nulles et ordonnées par décroissance. Elles renseignent sur le rang numérique, le conditionnement et l’énergie capturée. La SVD tronquée fournit une approximation de rang réduit optimale au sens de la norme 2 et de Frobenius.</p><pre><code>[U,S,V]=svd(A,'econ');
+s=diag(S);
+tol=max(size(A))*eps(max(s));
+rangNumerique=sum(s&gt;tol);
+k= min(2,length(s));
+A_k=U(:,1:k)*S(1:k,1:k)*V(:,1:k)';</code></pre>
+<h2>5. Régression et moindres carrés</h2><p>Pour des mesures (tᵢ,yᵢ), un modèle linéaire en paramètres y≈Xβ se résout par <code>X\y</code>. Les colonnes de X représentent les fonctions de base. Examiner les résidus, les unités, les corrélations des colonnes et la sensibilité du modèle.</p><pre><code>t=(0:0.1:2)'; y=1.5-0.8*t+0.15*sin(4*t);
+X=[ones(size(t)) t];
+beta=X\y;
+yfit=X*beta;
+RMSE=sqrt(mean((y-yfit).^2));</code></pre>
+<div class="exercise"><h3>Exercice corrigé</h3><p>Calculer les valeurs propres de la matrice symétrique [3 1;1 3], puis vérifier la décomposition et reconstruire A à partir de la SVD.</p><details><summary>Correction</summary><pre><code>A=[3 1;1 3];
+[V,D]=eig(A);
+assert(norm(A*V-V*D,'fro')&lt;1e-10)
+[U,S,W]=svd(A);
+Arec=U*S*W';
+fprintf('erreur reconstruction = %.3e\n',norm(A-Arec,'fro'));</code></pre></details></div>
+<p class="note"><b>Cadre pédagogique :</b> support de travail de niveau Master. Les résultats numériques doivent être vérifiés par les résidus, les dimensions, les hypothèses et, lorsque cela est pertinent, une seconde méthode indépendante.</p><p><a class="btn secondary" href="../index.html">Retour au laboratoire</a></p></main><footer class="uc-global-footer"><strong>UNIVERSITY CONNECT</strong><p>Apprendre, partager, collaborer et réussir.</p><small>Proposition pédagogique d'Elabed Elmouldi · Ressource éducative indépendante et non officielle.</small></footer></body></html>

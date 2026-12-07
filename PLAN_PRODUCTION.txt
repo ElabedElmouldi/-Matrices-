@@ -1,0 +1,34 @@
+UNIVERSITY CONNECT – MATLAB
+PLAN DE PRODUCTION ET LIVRAISON – VERSION 1.0
+
+PARAMÈTRES VALIDÉS
+- Niveau : progressif, débutant vers avancé
+- Langue : français
+- Exécution : simulateurs intégrés uniquement
+- Cible : site statique, responsive, GitHub Pages, utilisable en local
+- Identité : modèle graphique UNIVERSITY CONNECT
+
+SUIVI DES PHASES
+1. Architecture pédagogique : réalisée
+2. Structuration des 8 modules : réalisée
+3. Rédaction initiale des cours et exemples : réalisée
+4. Création des fiches de révision : réalisée
+5. Développement des simulateurs : réalisé
+6. Exercices auto-corrigés : réalisés
+7. Interface responsive et mode sombre : réalisés
+8. Documentation et guide GitHub Pages : réalisés
+9. Tests fonctionnels : contrôle initial de cohérence du code et de la structure ; tests complémentaires à effectuer dans le navigateur avant diffusion aux étudiants.
+
+ÉTAT DE LIVRAISON
+Version initiale fonctionnelle à enrichir. Les contenus sont une première base pédagogique et pourront être approfondis module par module.
+
+
+EXTENSION VERSION 2.0
+10. Éditeur matriciel visuel : réalisé
+11. Animation de transformations : réalisée
+12. Animation guidée de Gauss : réalisée
+13. Banque d'exercices multi-niveaux : réalisée
+14. TP électroniques et scientifiques corrigés : réalisés
+15. Suivi local des activités : réalisé
+NOTE QUALITÉ
+Les interactions de la V2 sont implémentées en JavaScript natif. La progression est enregistrée localement dans le navigateur et n'est pas synchronisée entre appareils. Les calculs sont pédagogiques et doivent être vérifiés pour toute utilisation scientifique critique.

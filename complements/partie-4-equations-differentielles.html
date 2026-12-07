@@ -1,0 +1,37 @@
+<!doctype html>
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Partie IV — Équations différentielles et méthodes numériques | MATLAB MASTER LABORATORY</title><link href="../assets/css/style.css" rel="stylesheet"/><style>.deep{max-width:1120px;margin:2rem auto;padding:1.5rem}.deep h1{font-size:clamp(2rem,4vw,3rem)}.deep h2{margin-top:2rem;color:var(--navy,#123)}.deep h3{margin-top:1.2rem}.deep pre{white-space:pre-wrap;overflow:auto;background:#102a43;color:#e6f4ff;padding:1rem;border-radius:12px}.deep table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}.deep th,.deep td{padding:.7rem;border:1px solid #ccd5df;text-align:left}.deep .note{padding:1rem;border-left:4px solid #3285ce;background:#eef5fb;border-radius:8px}.deep .exercise{padding:1rem;margin:1rem 0;border:1px solid #d5dce5;border-radius:12px}.deep details{padding:1rem;background:#eef5f8;border-radius:10px;margin:.7rem 0}.deep li{margin:.45rem 0}</style></head><body class="university-connect-page"><header class="uc-global-header"><a class="uc-global-brand" href="../index.html"><span class="uc-global-mark">UC</span><span>UNIVERSITY CONNECT<small>MATLAB MASTER LABORATORY · NIVEAU MASTER</small></span></a><nav aria-label="Navigation principale" class="uc-global-nav"><a href="../index.html">Accueil</a><a href="../index.html#complements-31">Parties</a><a href="../index.html#master-30">Chapitres</a><a href="../atelier/programmation.html">Atelier</a><a href="../projets/bibliotheque.html">Projets</a></nav></header><main class="section deep"><a class="btn secondary" href="../index.html">← Accueil MATLAB</a><div class="eyebrow">MATLAB MASTER LABORATORY 3.1 · COMPLÉMENT PÉDAGOGIQUE</div><h1>Partie IV — Équations différentielles et méthodes numériques</h1><p class="lead">Modélisation des systèmes dynamiques, intégration temporelle, solveurs MATLAB, stabilité et validation.</p>
+<h2>1. Mise sous forme d’état</h2><p>Une équation d’ordre n est transformée en un système du premier ordre en introduisant les variables d’état. Pour y''+a y'+b y=f(t), poser x₁=y et x₂=y′ : x₁′=x₂ et x₂′=f(t)−a x₂−b x₁. La forme générale est x′=Ax+Bu.</p><pre><code>% Oscillateur masse-ressort-amortisseur
+m=1; c=0.4; k=4;
+A=[0 1;-k/m -c/m]; B=[0;1/m];
+C=[1 0]; D=0;
+sys=ss(A,B,C,D);</code></pre>
+<h2>2. Solution exacte linéaire</h2><p>Pour x′=Ax, x(0)=x₀, la solution est x(t)=eᴬᵗx₀. Avec une entrée constante, une formulation augmentée ou une intégrale de convolution permet de traiter le terme forcé. La fonction <code>expm</code> calcule l’exponentielle matricielle.</p><pre><code>t=0.5; x0=[1;0];
+x=expm(A*t)*x0;</code></pre>
+<h2>3. Euler explicite et erreur</h2><p>Euler explicite : xₙ₊₁=xₙ+h f(tₙ,xₙ). La méthode est d’ordre global 1. Diminuer h réduit l’erreur dans le régime asymptotique, mais augmente le coût. Pour les systèmes raides, Euler explicite peut être instable même avec un pas apparemment petit.</p><pre><code>f=@(t,x) A*x;
+h=0.01; T=5; N=round(T/h);
+t=(0:N)*h; X=zeros(2,N+1); X(:,1)=[1;0];
+for n=1:N
+    X(:,n+1)=X(:,n)+h*f(t(n),X(:,n));
+end</code></pre>
+<h2>4. Euler améliorée et Runge-Kutta</h2><p>Heun utilise une prédiction puis une correction, ordre 2. RK4 combine quatre pentes et possède un ordre global 4 pour une solution suffisamment régulière. La taille du pas reste un paramètre de précision et de stabilité.</p><pre><code>for n=1:N
+    tn=t(n); xn=X(:,n);
+    k1=f(tn,xn);
+    k2=f(tn+h/2,xn+h*k1/2);
+    k3=f(tn+h/2,xn+h*k2/2);
+    k4=f(tn+h,xn+h*k3);
+    X(:,n+1)=xn+h*(k1+2*k2+2*k3+k4)/6;
+end</code></pre>
+<h2>5. Solveurs MATLAB et raideur</h2><p><code>ode45</code> convient à de nombreux problèmes non raides ; <code>ode15s</code> est adapté aux problèmes raides. Définir les tolérances, les événements, les conditions initiales et les unités. Ne pas comparer des solutions sans aligner les instants d’évaluation.</p><pre><code>rhs=@(t,x) A*x;
+opts=odeset('RelTol',1e-8,'AbsTol',1e-10);
+[t45,x45]=ode45(rhs,[0 5],[1;0],opts);
+[t15,x15]=ode15s(rhs,[0 5],[1;0],opts);
+plot(t45,x45(:,1),'b-',t15,x15(:,1),'r--');
+grid on; xlabel('Temps (s)'); ylabel('Déplacement');</code></pre>
+<h2>6. Stabilité et convergence</h2><p>La stabilité d’un schéma dépend de sa région de stabilité et du spectre de la dynamique. Pour x′=λx, Euler explicite est stable si |1+hλ|≤1. La convergence observe l’évolution de l’erreur quand h diminue. Une étude de pas h, h/2, h/4 permet d’estimer l’ordre expérimental.</p>
+<div class="exercise"><h3>TP corrigé — oscillateur amorti</h3><p>Simuler x′=Ax sur 0–10 s, comparer RK4 à ode45 et mesurer l’erreur maximale sur une grille commune.</p><details><summary>Correction indicative</summary><pre><code>rhs=@(t,x) A*x; x0=[1;0]; T=10;
+[tref,Xref]=ode45(rhs,linspace(0,T,1001),x0,odeset('RelTol',1e-11,'AbsTol',1e-13));
+% Réaliser RK4 avec h=T/1000 sur les mêmes instants.
+% Interpoler la référence avec interp1 avant le calcul de l'erreur.
+% Comparer max(vecnorm(Xrk4-Xref,2,2)).</code></pre></details></div>
+<p class="note"><b>Cadre pédagogique :</b> support de travail de niveau Master. Les résultats numériques doivent être vérifiés par les résidus, les dimensions, les hypothèses et, lorsque cela est pertinent, une seconde méthode indépendante.</p><p><a class="btn secondary" href="../index.html">Retour au laboratoire</a></p></main><footer class="uc-global-footer"><strong>UNIVERSITY CONNECT</strong><p>Apprendre, partager, collaborer et réussir.</p><small>Proposition pédagogique d'Elabed Elmouldi · Ressource éducative indépendante et non officielle.</small></footer></body></html>
